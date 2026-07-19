@@ -112,7 +112,7 @@ let ``Translating state: TranslationSuccess transitions to Displaying and shows 
     let nextState, cmds = update state event dummyConfig
     
     nextState |> should equal (AppState.Displaying (dummyTarget1, "こんにちは世界"))
-    cmds |> should equal [ Cmd.ShowTooltip (dummyTarget1, "こんにちは世界") ]
+    cmds |> should equal [ Cmd.ShowTooltip (dummyTarget1, "こんにちは世界", false) ]
 
 [<Fact>]
 let ``Translating state: TranslationFailure transitions to Error and hides tooltip`` () =
@@ -221,7 +221,7 @@ let ``SelectedTranslating state: translation success and failure transitions`` (
     // Success
     let s1, c1 = update state (Event.TranslationSuccess (dummyTarget1, "訳")) dummyConfig
     s1 |> should equal (AppState.SelectedDisplaying (dummyTarget1, "訳"))
-    c1 |> should equal [ Cmd.ShowTooltip (dummyTarget1, "訳") ]
+    c1 |> should equal [ Cmd.ShowTooltip (dummyTarget1, "訳", true) ]
 
     // Failure
     let s2, c2 = update state (Event.TranslationFailure SameLanguage) dummyConfig

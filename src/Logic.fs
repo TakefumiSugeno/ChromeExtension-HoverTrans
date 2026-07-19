@@ -8,7 +8,7 @@ type Cmd =
     | CancelTimer of timerId: int
     | StartTranslation of target: TextTarget
     | CancelTranslation of abortController: obj
-    | ShowTooltip of target: TextTarget * text: string
+    | ShowTooltip of target: TextTarget * text: string * isSelection: bool
     | HideTooltip
 
 let update (state: AppState) (event: Event) (config: ExtensionConfig) : AppState * Cmd list =
@@ -51,7 +51,7 @@ let update (state: AppState) (event: Event) (config: ExtensionConfig) : AppState
             | Event.MouseLeave ->
                 AppState.Idle, [ Cmd.CancelTranslation abortController ]
             | Event.TranslationSuccess (t, text) ->
-                AppState.Displaying (t, text), [ Cmd.ShowTooltip (t, text) ]
+                AppState.Displaying (t, text), [ Cmd.ShowTooltip (t, text, false) ]
             | Event.TranslationFailure err ->
                 AppState.Error err, [ Cmd.HideTooltip ]
             | _ ->
@@ -69,7 +69,7 @@ let update (state: AppState) (event: Event) (config: ExtensionConfig) : AppState
         | AppState.SelectedTranslating (target, abortController) ->
             match event with
             | Event.TranslationSuccess (t, text) ->
-                AppState.SelectedDisplaying (t, text), [ Cmd.ShowTooltip (t, text) ]
+                AppState.SelectedDisplaying (t, text), [ Cmd.ShowTooltip (t, text, true) ]
             | Event.TranslationFailure err ->
                 AppState.Error err, [ Cmd.HideTooltip ]
             | Event.SelectionCleared ->

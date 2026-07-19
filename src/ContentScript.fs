@@ -63,8 +63,8 @@ and executeCmd (cmd: Logic.Cmd) : unit =
                 ac?abort()
             with _ -> ()
             
-    | Logic.Cmd.ShowTooltip (target, text) ->
-        DomUtils.renderTooltip target text
+    | Logic.Cmd.ShowTooltip (target, text, isSelection) ->
+        DomUtils.renderTooltip target text isSelection
         
     | Logic.Cmd.HideTooltip ->
         DomUtils.removeTooltip()
@@ -86,15 +86,24 @@ let private handleMouseOut (e: Browser.Types.Event) =
     dispatch Event.MouseLeave
 
 let private handleMouseUp (e: Browser.Types.Event) =
-    match DomUtils.getSelectedTextTarget() with
-    | Some target ->
-        dispatch (Event.TextSelected target)
-    | None ->
-        match currentState with
-        | AppState.SelectedTranslating _
-        | AppState.SelectedDisplaying _ ->
-            dispatch Event.SelectionCleared
-        | _ -> ()
+    window.setTimeout((fun () ->
+        match DomUtils.getSelectedTextTarget() with
+        | Some target ->
+            dispatch (Event.TextSelected target)
+        | None ->
+            match currentState with
+            | AppState.SelectedTranslating _
+            | AppState.SelectedDisplaying _ ->
+                dispatch Event.SelectionCleared
+            | _ -> ()
+    ), 10) |> ignore
+
+let private handleMouseDown (e: Browser.Types.Event) =
+    match currentState with
+    | AppState.SelectedTranslating _
+    | AppState.SelectedDisplaying _ ->
+        dispatch Event.SelectionCleared
+    | _ -> ()
 
 // 設定の同期とロード
 let private loadConfig () =
@@ -140,6 +149,7 @@ let main () =
     window.addEventListener("mousemove", handleMouseMove)
     window.addEventListener("mouseout", handleMouseOut)
     window.addEventListener("mouseup", handleMouseUp)
+    window.addEventListener("mousedown", handleMouseDown)
 
 #if FABLE_COMPILER
 main()

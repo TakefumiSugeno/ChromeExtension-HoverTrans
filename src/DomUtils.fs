@@ -86,7 +86,7 @@ let extractTextTarget (event: Browser.Types.MouseEvent) (unit: TargetUnit) : Tex
                                     BoundingRect = (rect.left, rect.top, rect.width, rect.height)
                                 }
 
-let renderTooltip (target: TextTarget) (text: string) : unit =
+let renderTooltip (target: TextTarget) (text: string) (isSelection: bool) : unit =
     let tooltip = 
         let el = document.getElementById("hover-trans-tooltip")
         if not (isNull el) then
@@ -105,14 +105,25 @@ let renderTooltip (target: TextTarget) (text: string) : unit =
     let tooltipWidth = tooltip.offsetWidth
     let tooltipHeight = tooltip.offsetHeight
 
-    let mutable left = target.ClientX + 15.0
-    let mutable top = target.ClientY + 15.0
+    let mutable left = 0.0
+    let mutable top = 0.0
 
-    if left + tooltipWidth > window.innerWidth then
-        left <- target.ClientX - tooltipWidth - 15.0
+    if isSelection then
+        left <- target.ClientX - (tooltipWidth / 2.0)
+        top <- target.ClientY + 5.0
+        
+        let (rectLeft, rectTop, rectWidth, rectHeight) = target.BoundingRect
+        if top + tooltipHeight > window.innerHeight then
+            top <- rectTop - tooltipHeight - 5.0
+    else
+        left <- target.ClientX + 15.0
+        top <- target.ClientY + 15.0
 
-    if top + tooltipHeight > window.innerHeight then
-        top <- target.ClientY - tooltipHeight - 15.0
+        if left + tooltipWidth > window.innerWidth then
+            left <- target.ClientX - tooltipWidth - 15.0
+
+        if top + tooltipHeight > window.innerHeight then
+            top <- target.ClientY - tooltipHeight - 15.0
 
     left <- System.Math.Max(5.0, left)
     top <- System.Math.Max(5.0, top)
