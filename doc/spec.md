@@ -46,6 +46,8 @@ type AppState =
     | Hovering of target: TextTarget * timerId: int
     | Translating of target: TextTarget * abortController: obj // APIリクエストのキャンセル用
     | Displaying of target: TextTarget * translatedText: string
+    | SelectedTranslating of target: TextTarget * abortController: obj // テキスト選択翻訳用
+    | SelectedDisplaying of target: TextTarget * translatedText: string // テキスト選択表示用
     | Error of error: TranslationError
 ```
 
@@ -57,6 +59,7 @@ type AppState =
 *   **タイマー制御**: ホバー開始から `HoverDelayMs` 経過後に翻訳処理を開始する。途中でマウスが外れた場合はタイマーを破棄する。
 *   **API通信とキャンセル**: 翻訳APIを非同期で呼び出す。API待機中にマウスが外れた場合は `AbortController` を用いてリクエストをキャンセルする。
 *   **ツールチップ描画**: 取得した日本語訳を、カーソル位置の右下に絶対配置（`position: fixed` ＋ `z-index` 最大値）で表示する。画面端で見切れないよう座標を補正する。
+*   **テキスト選択翻訳**: マウスのドラッグ等でテキストが選択された場合（`mouseup` 時点）、ホバー翻訳を中断して即座に選択テキストを翻訳する。選択範囲の位置の下にツールチップを表示し、選択解除時はツールチップを非表示に戻す。
 
 ### Should (推奨)
 *   **オプション画面**: `chrome.storage.sync` を利用し、「待機時間（ミリ秒）」と「抽出単位（Sentence / Paragraph）」を保存・読み込みできるUIを提供する。
