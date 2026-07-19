@@ -21,10 +21,10 @@
   - [x] 1-4. テストプロジェクト (xUnit + FsUnit) のセットアップと疎通確認 <!-- id: task-1-4 -->
 - [ ] **Phase 2: コアロジックのTDD実装**
   - [x] 2-1. `Domain.fs` (ドメインモデル定義) の作成 <!-- id: task-2-1 -->
-  - [ ] 2-2. `Logic.fs` の状態遷移 `update` 関数のテストコード作成 (Test First) （現在地） <!-- id: task-2-2 -->
-  - [ ] 2-3. `Logic.fs` の `update` 関数の実装 <!-- id: task-2-3 -->
+  - [x] 2-2. `Logic.fs` の状態遷移 `update` 関数のテストコード作成 (Test First) <!-- id: task-2-2 -->
+  - [x] 2-3. `Logic.fs` の `update` 関数の実装 <!-- id: task-2-3 -->
 - [ ] **Phase 3: 副作用・UI・外部通信の実装**
-  - [ ] 3-1. `DomUtils.fs` (テキスト抽出、座標計算、ツールチップ描画) の実装 <!-- id: task-3-1 -->
+  - [ ] 3-1. `DomUtils.fs` (テキスト抽出、座標計算、ツールチップ描画) の実装（現在地） <!-- id: task-3-1 -->
   - [ ] 3-2. `Translation.fs` (翻訳APIとの通信・リクエストキャンセル) の実装 <!-- id: task-3-2 -->
   - [ ] 3-3. `Options.fs` & `options.html` (設定画面) の実装 <!-- id: task-3-3 -->
   - [ ] 3-4. `ContentScript.fs` (イベントリスナーと状態保持の結合) の実装 <!-- id: task-3-4 -->
