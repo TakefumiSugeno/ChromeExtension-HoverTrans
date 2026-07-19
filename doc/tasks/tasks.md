@@ -66,3 +66,9 @@
   - [x] 9-5. `DomUtils.fs` の更新 (エラー状態の描画ハンドリング追加) <!-- id: task-9-5 -->
   - [x] 9-6. `ContentScript.fs` の更新 (ShowErrorTooltip の実行結合) <!-- id: task-9-6 -->
   - [x] 9-7. ビルド・テスト合格確認と動作検証 <!-- id: task-9-7 -->
+- [ ] **Phase 10: APIエラー検知の判定強化（JSONステータスおよび警告文字列によるエラー判別）**
+  - [ ] 10-1. `doc/tasks/tasks.md` のタスク追加と合意（現在地） <!-- id: task-10-1 -->
+  - [ ] 10-2. `doc/spec.md` および `doc/design_detail.md` の更新と合意 (エラー検出仕様の追加) <!-- id: task-10-2 -->
+  - [ ] 10-3. `Translation.fs` の更新 (responseStatus & 警告テキストの判定処理実装) <!-- id: task-10-3 -->
+  - [ ] 10-4. `TranslationTests.fs` の更新 (警告レスポンス検出のテスト追加) <!-- id: task-10-4 -->
+  - [ ] 10-5. ビルド・テスト合格確認と動作検証 <!-- id: task-10-5 -->
