@@ -146,6 +146,7 @@ val update : AppState -> Event -> ExtensionConfig -> AppState * Cmd list
 *   `fetchTranslation` 関数を提供。
 *   初期状態ではモックとして `https://api.exchangerate.host/` 等の無料REST APIもしくは単純な `fetch` / 遅延 Promise を用い、一定時間後に固定のダミー翻訳結果を返すようにする。
 *   `AbortController` をサポートし、リクエストの途中で `abort()` が呼ばれた場合は非同期処理を安全に中断する。
+*   **エラーレスポンス検知の強化**: HTTPレスポンスが 200 (OK) であっても、返却されるJSON内の `responseStatus` が 200 以外である場合、あるいは `translatedText` に `"QUERY LIMIT EXCEEDED"`, `"MYMEMORY WARNING"` 等のエラーを示す文字列が含まれる場合、通信エラー (`NetworkError`) として扱う。
 
 ---
 
