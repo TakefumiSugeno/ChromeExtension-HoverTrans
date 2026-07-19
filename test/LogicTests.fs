@@ -115,10 +115,21 @@ let ``Translating state: TranslationSuccess transitions to Displaying and shows 
     cmds |> should equal [ Cmd.ShowTooltip (dummyTarget1, "こんにちは世界", false) ]
 
 [<Fact>]
-let ``Translating state: TranslationFailure transitions to Error and hides tooltip`` () =
+let ``Translating state: TranslationFailure transitions to Error and shows error tooltip`` () =
     let abortController = obj()
     let state = AppState.Translating (dummyTarget1, abortController)
     let err = TranslationError.NetworkError "API Error"
+    let event = Event.TranslationFailure err
+    let nextState, cmds = update state event dummyConfig
+    
+    nextState |> should equal (AppState.Error err)
+    cmds |> should equal [ Cmd.ShowErrorTooltip (dummyTarget1, "API Error", false) ]
+
+[<Fact>]
+let ``Translating state: TranslationFailure with SameLanguage transitions to Error and hides tooltip`` () =
+    let abortController = obj()
+    let state = AppState.Translating (dummyTarget1, abortController)
+    let err = TranslationError.SameLanguage
     let event = Event.TranslationFailure err
     let nextState, cmds = update state event dummyConfig
     
@@ -147,7 +158,7 @@ let ``Displaying state: MouseOverText transitions to Hovering, hides tooltip and
     cmds |> should equal [ Cmd.HideTooltip; Cmd.StartTimer (dummyTarget2, 500) ]
 
 [<Fact>]
-let ``Error state: MouseOverText transitions to Hovering and starts timer`` () =
+let ``Error state: MouseOverText transitions to Hovering, hides tooltip and starts timer`` () =
     let state = AppState.Error (TranslationError.NetworkError "API Error")
     let event = Event.MouseOverText dummyTarget1
     let nextState, cmds = update state event dummyConfig
@@ -156,16 +167,25 @@ let ``Error state: MouseOverText transitions to Hovering and starts timer`` () =
     | AppState.Hovering (target, _) -> target |> should equal dummyTarget1
     | _ -> failwith "Expected Hovering state"
     
-    cmds |> should equal [ Cmd.StartTimer (dummyTarget1, 500) ]
+    cmds |> should equal [ Cmd.HideTooltip; Cmd.StartTimer (dummyTarget1, 500) ]
 
 [<Fact>]
-let ``Error state: MouseLeave transitions to Idle and emits no commands`` () =
+let ``Error state: MouseLeave transitions to Idle and hides tooltip`` () =
     let state = AppState.Error (TranslationError.NetworkError "API Error")
     let event = Event.MouseLeave
     let nextState, cmds = update state event dummyConfig
     
     nextState |> should equal AppState.Idle
-    cmds |> should be Empty
+    cmds |> should equal [ Cmd.HideTooltip ]
+
+[<Fact>]
+let ``Error state: SelectionCleared transitions to Idle and hides tooltip`` () =
+    let state = AppState.Error (TranslationError.NetworkError "API Error")
+    let event = Event.SelectionCleared
+    let nextState, cmds = update state event dummyConfig
+    
+    nextState |> should equal AppState.Idle
+    cmds |> should equal [ Cmd.HideTooltip ]
 
 [<Fact>]
 let ``Any state: TextSelected transitions to SelectedTranslating and starts translation`` () =
@@ -213,6 +233,13 @@ let ``Any state: TextSelected transitions to SelectedTranslating and starts tran
     | _ -> failwith "Expected SelectedTranslating"
     c6 |> should equal [ Cmd.HideTooltip; Cmd.StartTranslation dummyTarget2 ]
 
+    // 7. From Error
+    let s7, c7 = update (AppState.Error (TranslationError.NetworkError "API Error")) (Event.TextSelected dummyTarget2) dummyConfig
+    match s7 with
+    | AppState.SelectedTranslating (t, _) -> t |> should equal dummyTarget2
+    | _ -> failwith "Expected SelectedTranslating"
+    c7 |> should equal [ Cmd.HideTooltip; Cmd.StartTranslation dummyTarget2 ]
+
 [<Fact>]
 let ``SelectedTranslating state: translation success and failure transitions`` () =
     let ac = obj()
@@ -223,10 +250,15 @@ let ``SelectedTranslating state: translation success and failure transitions`` (
     s1 |> should equal (AppState.SelectedDisplaying (dummyTarget1, "訳"))
     c1 |> should equal [ Cmd.ShowTooltip (dummyTarget1, "訳", true) ]
 
-    // Failure
+    // Failure (SameLanguage)
     let s2, c2 = update state (Event.TranslationFailure SameLanguage) dummyConfig
     s2 |> should equal (AppState.Error SameLanguage)
     c2 |> should equal [ Cmd.HideTooltip ]
+
+    // Failure (NetworkError)
+    let s3, c3 = update state (Event.TranslationFailure (NetworkError "API Limit")) dummyConfig
+    s3 |> should equal (AppState.Error (NetworkError "API Limit"))
+    c3 |> should equal [ Cmd.ShowErrorTooltip (dummyTarget1, "API Limit", true) ]
 
 [<Fact>]
 let ``SelectedTranslating state: SelectionCleared transitions to Idle and cancels translation`` () =

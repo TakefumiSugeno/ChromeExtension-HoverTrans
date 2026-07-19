@@ -64,7 +64,10 @@ and executeCmd (cmd: Logic.Cmd) : unit =
             with _ -> ()
             
     | Logic.Cmd.ShowTooltip (target, text, isSelection) ->
-        DomUtils.renderTooltip target text isSelection
+        DomUtils.renderTooltip target text isSelection false
+        
+    | Logic.Cmd.ShowErrorTooltip (target, message, isSelection) ->
+        DomUtils.renderTooltip target message isSelection true
         
     | Logic.Cmd.HideTooltip ->
         DomUtils.removeTooltip()

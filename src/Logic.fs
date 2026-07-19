@@ -9,6 +9,7 @@ type Cmd =
     | StartTranslation of target: TextTarget
     | CancelTranslation of abortController: obj
     | ShowTooltip of target: TextTarget * text: string * isSelection: bool
+    | ShowErrorTooltip of target: TextTarget * message: string * isSelection: bool
     | HideTooltip
 
 let update (state: AppState) (event: Event) (config: ExtensionConfig) : AppState * Cmd list =
@@ -21,6 +22,7 @@ let update (state: AppState) (event: Event) (config: ExtensionConfig) : AppState
             | AppState.SelectedTranslating (_, ac) -> [ Cmd.CancelTranslation ac ]
             | AppState.Displaying _ -> [ Cmd.HideTooltip ]
             | AppState.SelectedDisplaying _ -> [ Cmd.HideTooltip ]
+            | AppState.Error _ -> [ Cmd.HideTooltip ]
             | _ -> []
         AppState.SelectedTranslating (target, null), cancelCmds @ [ Cmd.StartTranslation target ]
     | _ ->
@@ -53,7 +55,11 @@ let update (state: AppState) (event: Event) (config: ExtensionConfig) : AppState
             | Event.TranslationSuccess (t, text) ->
                 AppState.Displaying (t, text), [ Cmd.ShowTooltip (t, text, false) ]
             | Event.TranslationFailure err ->
-                AppState.Error err, [ Cmd.HideTooltip ]
+                match err with
+                | SameLanguage ->
+                    AppState.Error err, [ Cmd.HideTooltip ]
+                | NetworkError msg ->
+                    AppState.Error err, [ Cmd.ShowErrorTooltip (target, msg, false) ]
             | _ ->
                 state, []
 
@@ -71,7 +77,11 @@ let update (state: AppState) (event: Event) (config: ExtensionConfig) : AppState
             | Event.TranslationSuccess (t, text) ->
                 AppState.SelectedDisplaying (t, text), [ Cmd.ShowTooltip (t, text, true) ]
             | Event.TranslationFailure err ->
-                AppState.Error err, [ Cmd.HideTooltip ]
+                match err with
+                | SameLanguage ->
+                    AppState.Error err, [ Cmd.HideTooltip ]
+                | NetworkError msg ->
+                    AppState.Error err, [ Cmd.ShowErrorTooltip (target, msg, true) ]
             | Event.SelectionCleared ->
                 AppState.Idle, [ Cmd.CancelTranslation abortController; Cmd.HideTooltip ]
             | _ ->
@@ -87,8 +97,10 @@ let update (state: AppState) (event: Event) (config: ExtensionConfig) : AppState
         | AppState.Error err ->
             match event with
             | Event.MouseOverText newTarget ->
-                AppState.Hovering (newTarget, 0), [ Cmd.StartTimer (newTarget, config.HoverDelayMs) ]
+                AppState.Hovering (newTarget, 0), [ Cmd.HideTooltip; Cmd.StartTimer (newTarget, config.HoverDelayMs) ]
             | Event.MouseLeave ->
-                AppState.Idle, []
+                AppState.Idle, [ Cmd.HideTooltip ]
+            | Event.SelectionCleared ->
+                AppState.Idle, [ Cmd.HideTooltip ]
             | _ ->
                 state, []

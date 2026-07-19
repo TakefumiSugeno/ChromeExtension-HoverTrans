@@ -86,7 +86,7 @@ let extractTextTarget (event: Browser.Types.MouseEvent) (unit: TargetUnit) : Tex
                                     BoundingRect = (rect.left, rect.top, rect.width, rect.height)
                                 }
 
-let renderTooltip (target: TextTarget) (text: string) (isSelection: bool) : unit =
+let renderTooltip (target: TextTarget) (text: string) (isSelection: bool) (isError: bool) : unit =
     let tooltip = 
         let el = document.getElementById("hover-trans-tooltip")
         if not (isNull el) then
@@ -99,6 +99,10 @@ let renderTooltip (target: TextTarget) (text: string) (isSelection: bool) : unit
             div
 
     tooltip.innerText <- text
+    if isError then
+        tooltip.classList.add("error")
+    else
+        tooltip.classList.remove("error")
     tooltip?style?display <- "block"
     tooltip?style?opacity <- "1"
 

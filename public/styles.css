@@ -17,6 +17,14 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+/* エラー用のツールチップスタイル */
+.hover-trans-tooltip.error {
+  background: linear-gradient(135deg, rgba(40, 10, 10, 0.95), rgba(25, 5, 5, 0.95));
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
 /* オプション画面のスタイル（プレミアムデザイン） */
 body {
   font-family: 'Outfit', 'Inter', sans-serif;
