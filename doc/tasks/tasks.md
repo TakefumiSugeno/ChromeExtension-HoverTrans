@@ -42,3 +42,12 @@
   - [x] 6-2. テストプロジェクト内のファイルをソースファイルと1:1に対応する形へリファクタリング (DomainTests.fs, DomUtilsTests.fs, TranslationTests.fs, ContentScriptTests.fs, OptionsTests.fs の新規追加とテストの配置) <!-- id: task-6-2 -->
   - [x] 6-3. `HoverTrans.Tests.fsproj` の更新とビルド・全テスト合格の確認 <!-- id: task-6-3 -->
   - [x] 6-4. `doc/design_detail.md` の対比表の同期と最終コミット <!-- id: task-6-4 -->
+- [ ] **Phase 7: テキスト選択翻訳機能の追加**
+  - [ ] 7-1. `doc/tasks/tasks.md` のタスク追加と合意（現在地） <!-- id: task-7-1 -->
+  - [ ] 7-2. `doc/spec.md` および `doc/design_detail.md` の更新と合意（選択翻訳の仕様定義） <!-- id: task-7-2 -->
+  - [ ] 7-3. `Domain.fs` および `Logic.fs` の更新（選択翻訳イベント・状態モデルの定義） <!-- id: task-7-3 -->
+  - [ ] 7-4. `LogicTests.fs` への選択翻訳ロジックのテスト追加 (Test First) <!-- id: task-7-4 -->
+  - [ ] 7-5. `Logic.fs` の `update` 選択翻訳ロジックの実装と全テストパスの確認 <!-- id: task-7-5 -->
+  - [ ] 7-6. `DomUtils.fs` の更新（選択テキスト取得と座標計算） <!-- id: task-7-6 -->
+  - [ ] 7-7. `ContentScript.fs` の更新（マウスアップイベント等による監視結合） <!-- id: task-7-7 -->
+  - [ ] 7-8. 動作検証および最終ドキュメント同期 <!-- id: task-7-8 -->
