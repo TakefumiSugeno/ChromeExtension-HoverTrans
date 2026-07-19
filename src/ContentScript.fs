@@ -85,6 +85,17 @@ let private handleMouseMove (e: Browser.Types.Event) =
 let private handleMouseOut (e: Browser.Types.Event) =
     dispatch Event.MouseLeave
 
+let private handleMouseUp (e: Browser.Types.Event) =
+    match DomUtils.getSelectedTextTarget() with
+    | Some target ->
+        dispatch (Event.TextSelected target)
+    | None ->
+        match currentState with
+        | AppState.SelectedTranslating _
+        | AppState.SelectedDisplaying _ ->
+            dispatch Event.SelectionCleared
+        | _ -> ()
+
 // 設定の同期とロード
 let private loadConfig () =
     let chrome = window?chrome
@@ -128,6 +139,7 @@ let main () =
     window.addEventListener("mouseover", handleMouseOver)
     window.addEventListener("mousemove", handleMouseMove)
     window.addEventListener("mouseout", handleMouseOut)
+    window.addEventListener("mouseup", handleMouseUp)
 
 #if FABLE_COMPILER
 main()

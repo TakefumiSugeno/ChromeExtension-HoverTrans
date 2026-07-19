@@ -1,4 +1,4 @@
-﻿module Domain
+module Domain
 
 type TargetUnit =
     | Sentence
@@ -25,6 +25,8 @@ type AppState =
     | Hovering of target: TextTarget * timerId: int
     | Translating of target: TextTarget * abortController: obj
     | Displaying of target: TextTarget * translatedText: string
+    | SelectedTranslating of target: TextTarget * abortController: obj
+    | SelectedDisplaying of target: TextTarget * translatedText: string
     | Error of error: TranslationError
 
 type Event =
@@ -34,3 +36,5 @@ type Event =
     | HoverTimeout of target: TextTarget
     | TranslationSuccess of target: TextTarget * translatedText: string
     | TranslationFailure of error: TranslationError
+    | TextSelected of target: TextTarget
+    | SelectionCleared

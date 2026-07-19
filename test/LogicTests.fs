@@ -166,3 +166,101 @@ let ``Error state: MouseLeave transitions to Idle and emits no commands`` () =
     
     nextState |> should equal AppState.Idle
     cmds |> should be Empty
+
+[<Fact>]
+let ``Any state: TextSelected transitions to SelectedTranslating and starts translation`` () =
+    // 1. From Idle
+    let s1, c1 = update AppState.Idle (Event.TextSelected dummyTarget1) dummyConfig
+    match s1 with
+    | AppState.SelectedTranslating (t, _) -> t |> should equal dummyTarget1
+    | _ -> failwith "Expected SelectedTranslating"
+    c1 |> should equal [ Cmd.StartTranslation dummyTarget1 ]
+
+    // 2. From Hovering
+    let timerId = 123
+    let s2, c2 = update (AppState.Hovering (dummyTarget1, timerId)) (Event.TextSelected dummyTarget2) dummyConfig
+    match s2 with
+    | AppState.SelectedTranslating (t, _) -> t |> should equal dummyTarget2
+    | _ -> failwith "Expected SelectedTranslating"
+    c2 |> should equal [ Cmd.CancelTimer timerId; Cmd.StartTranslation dummyTarget2 ]
+
+    // 3. From Translating
+    let ac = obj()
+    let s3, c3 = update (AppState.Translating (dummyTarget1, ac)) (Event.TextSelected dummyTarget2) dummyConfig
+    match s3 with
+    | AppState.SelectedTranslating (t, _) -> t |> should equal dummyTarget2
+    | _ -> failwith "Expected SelectedTranslating"
+    c3 |> should equal [ Cmd.CancelTranslation ac; Cmd.StartTranslation dummyTarget2 ]
+
+    // 4. From Displaying
+    let s4, c4 = update (AppState.Displaying (dummyTarget1, "訳")) (Event.TextSelected dummyTarget2) dummyConfig
+    match s4 with
+    | AppState.SelectedTranslating (t, _) -> t |> should equal dummyTarget2
+    | _ -> failwith "Expected SelectedTranslating"
+    c4 |> should equal [ Cmd.HideTooltip; Cmd.StartTranslation dummyTarget2 ]
+
+    // 5. From SelectedTranslating (re-selection)
+    let s5, c5 = update (AppState.SelectedTranslating (dummyTarget1, ac)) (Event.TextSelected dummyTarget2) dummyConfig
+    match s5 with
+    | AppState.SelectedTranslating (t, _) -> t |> should equal dummyTarget2
+    | _ -> failwith "Expected SelectedTranslating"
+    c5 |> should equal [ Cmd.CancelTranslation ac; Cmd.StartTranslation dummyTarget2 ]
+
+    // 6. From SelectedDisplaying (re-selection)
+    let s6, c6 = update (AppState.SelectedDisplaying (dummyTarget1, "訳")) (Event.TextSelected dummyTarget2) dummyConfig
+    match s6 with
+    | AppState.SelectedTranslating (t, _) -> t |> should equal dummyTarget2
+    | _ -> failwith "Expected SelectedTranslating"
+    c6 |> should equal [ Cmd.HideTooltip; Cmd.StartTranslation dummyTarget2 ]
+
+[<Fact>]
+let ``SelectedTranslating state: translation success and failure transitions`` () =
+    let ac = obj()
+    let state = AppState.SelectedTranslating (dummyTarget1, ac)
+    
+    // Success
+    let s1, c1 = update state (Event.TranslationSuccess (dummyTarget1, "訳")) dummyConfig
+    s1 |> should equal (AppState.SelectedDisplaying (dummyTarget1, "訳"))
+    c1 |> should equal [ Cmd.ShowTooltip (dummyTarget1, "訳") ]
+
+    // Failure
+    let s2, c2 = update state (Event.TranslationFailure SameLanguage) dummyConfig
+    s2 |> should equal (AppState.Error SameLanguage)
+    c2 |> should equal [ Cmd.HideTooltip ]
+
+[<Fact>]
+let ``SelectedTranslating state: SelectionCleared transitions to Idle and cancels translation`` () =
+    let ac = obj()
+    let state = AppState.SelectedTranslating (dummyTarget1, ac)
+    let s, c = update state Event.SelectionCleared dummyConfig
+    s |> should equal AppState.Idle
+    c |> should equal [ Cmd.CancelTranslation ac; Cmd.HideTooltip ]
+
+[<Fact>]
+let ``SelectedTranslating state: hover events are ignored`` () =
+    let ac = obj()
+    let state = AppState.SelectedTranslating (dummyTarget1, ac)
+    let events = [ Event.MouseOverText dummyTarget2; Event.MouseMoveText dummyTarget2; Event.MouseLeave ]
+    
+    for event in events do
+        let s, c = update state event dummyConfig
+        s |> should equal state
+        c |> should be Empty
+
+[<Fact>]
+let ``SelectedDisplaying state: SelectionCleared transitions to Idle and hides tooltip`` () =
+    let state = AppState.SelectedDisplaying (dummyTarget1, "訳")
+    let s, c = update state Event.SelectionCleared dummyConfig
+    s |> should equal AppState.Idle
+    c |> should equal [ Cmd.HideTooltip ]
+
+[<Fact>]
+let ``SelectedDisplaying state: hover events are ignored`` () =
+    let state = AppState.SelectedDisplaying (dummyTarget1, "訳")
+    let events = [ Event.MouseOverText dummyTarget2; Event.MouseMoveText dummyTarget2; Event.MouseLeave ]
+    
+    for event in events do
+        let s, c = update state event dummyConfig
+        s |> should equal state
+        c |> should be Empty
+

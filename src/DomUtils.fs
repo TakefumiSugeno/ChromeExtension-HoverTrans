@@ -124,3 +124,21 @@ let removeTooltip () : unit =
     let el = document.getElementById("hover-trans-tooltip")
     if not (isNull el) then
         el.parentElement.removeChild(el) |> ignore
+
+let getSelectedTextTarget () : TextTarget option =
+    let selection = window.getSelection()
+    if isNull selection || selection.rangeCount <= 0 then
+        None
+    else
+        let selectedText = selection.toString().Trim()
+        if System.String.IsNullOrWhiteSpace(selectedText) then
+            None
+        else
+            let range = selection.getRangeAt(0)
+            let rect = range.getBoundingClientRect()
+            Some {
+                OriginalText = selectedText
+                ClientX = rect.left + (rect.width / 2.0)
+                ClientY = rect.bottom
+                BoundingRect = (rect.left, rect.top, rect.width, rect.height)
+            }
