@@ -28,9 +28,28 @@ let fetchTranslation (text: string) (abortController: obj) : Async<Result<string
                 let jsonPromise : JS.Promise<obj> = response?json()
                 let! data = Async.AwaitPromise jsonPromise
                 
+                let responseStatus = 
+                    if not (isNull data?responseStatus) then
+                        let s = data?responseStatus.ToString()
+                        match System.Double.TryParse(s) with
+                        | true, v -> Some v
+                        | _ -> None
+                    else None
+
                 let translatedText: string = unbox data?responseData?translatedText
-                
-                if System.String.IsNullOrEmpty(translatedText) then
+                let responseDetails: string = 
+                    if isNull data?responseDetails then ""
+                    else unbox data?responseDetails
+
+                if responseStatus.IsSome && responseStatus.Value <> 200.0 then
+                    let errMsg = 
+                        if not (System.String.IsNullOrEmpty(responseDetails)) then responseDetails
+                        elif not (System.String.IsNullOrEmpty(translatedText)) then translatedText
+                        else sprintf "API error status: %f" responseStatus.Value
+                    return Result.Error (NetworkError errMsg)
+                elif not (isNull translatedText) && (translatedText.Contains("QUERY LIMIT EXCEEDED") || translatedText.Contains("MYMEMORY WARNING")) then
+                    return Result.Error (NetworkError translatedText)
+                elif System.String.IsNullOrEmpty(translatedText) then
                     return Result.Error (NetworkError "Empty response from API")
                 elif translatedText.Trim().ToLower() = text.Trim().ToLower() then
                     return Result.Error SameLanguage
