@@ -94,7 +94,7 @@ type Cmd =
     | CancelTimer of timerId: int
     | StartTranslation of target: TextTarget
     | CancelTranslation of abortController: obj
-    | ShowTooltip of target: TextTarget * text: string
+    | ShowTooltip of target: TextTarget * text: string * isSelection: bool
     | HideTooltip
 
 // update 関数の定義
@@ -112,11 +112,11 @@ val update : AppState -> Event -> ExtensionConfig -> AppState * Cmd list
 | **Hovering(target, tId)** | `MouseMoveText(newTarget)` | `Hovering(newTarget, dummyTimerId)` | `CancelTimer(tId)` + `StartTimer(newTarget)` | ホバー対象の変更。タイマー再開始 |
 | **Hovering(target, tId)** | `HoverTimeout(t)` | `Translating(t, dummyController)` | `StartTranslation(t)` | タイマー満了、翻訳開始 |
 | **Translating(target, ac)** | `MouseLeave` | `Idle` | `CancelTranslation(ac)` | 翻訳中のキャンセル |
-| **Translating(target, ac)** | `TranslationSuccess(t, text)` | `Displaying(t, text)` | `ShowTooltip(t, text)` | 翻訳成功、ツールチップ表示 |
+| **Translating(target, ac)** | `TranslationSuccess(t, text)` | `Displaying(t, text)` | `ShowTooltip(t, text, false)` | 翻訳成功、ツールチップ表示 |
 | **Translating(target, ac)** | `TranslationFailure(err)` | `Error(err)` | `HideTooltip` | 翻訳失敗。サイレントに隠す |
 | **Displaying(target, text)**| `MouseLeave` | `Idle` | `HideTooltip` | 表示中のマウスアウト |
 | **Displaying(target, text)**| `MouseOverText(newTarget)` | `Hovering(newTarget, dummyTimerId)`| `HideTooltip` + `StartTimer(newTarget)` | 表示中から新しいテキストへホバー |
-| **SelectedTranslating(target, ac)**| `TranslationSuccess(t, text)`| `SelectedDisplaying(t, text)`| `ShowTooltip(t, text)` | 選択翻訳成功、表示へ |
+| **SelectedTranslating(target, ac)**| `TranslationSuccess(t, text)`| `SelectedDisplaying(t, text)`| `ShowTooltip(t, text, true)` | 選択翻訳成功、表示へ |
 | **SelectedTranslating(target, ac)**| `TranslationFailure(err)` | `Error(err)` | `HideTooltip` | 選択翻訳失敗 |
 | **SelectedTranslating(target, ac)**| `SelectionCleared` | `Idle` | `CancelTranslation(ac)` + `HideTooltip` | 選択解除時のキャンセル |
 | **SelectedTranslating(target, ac)**| ホバー系イベント (MouseOver等) | `SelectedTranslating(target, ac)`| `None` | 選択翻訳中はホバー処理を無視 |
@@ -136,8 +136,9 @@ val update : AppState -> Event -> ExtensionConfig -> AppState * Cmd list
     *   **Sentence抽出**: 正規表現 `/[^.!?。！？]+[.!?。！？]*/g` 等を用いてテキストを分割し、カーソル位置の文字が含まれるセンテンスを特定する。
 *   **ツールチップ描画 (`renderTooltip` / `removeTooltip`)**:
     *   `id="hover-trans-tooltip"` の `div` を作成または再利用する。
-    *   `position: fixed; z-index: 2147483647;` とし、マウスの座標 `ClientX`, `ClientY` の右下に配置。
-    *   ウィンドウ境界の判定を行い、右端または下端をオーバーした場合は、カーソルの左上に反転配置する。
+    *   `position: fixed; z-index: 2147483647;` とする。
+    *   **ホバー翻訳の場合 (`isSelection` が false)**: マウスの座標 `ClientX`, `ClientY` の右下に配置。見切れる場合は左上に反転。
+    *   **選択翻訳の場合 (`isSelection` が true)**: 選択範囲の水平方向の中央かつ下部（`ClientX - tooltipWidth/2`, `rect.bottom + 5`）に中央寄せ配置。ウィンドウ下端をオーバーする場合は、選択範囲の上部（`rect.top - tooltipHeight - 5`）に反転配置する。
 
 ### 4.2. `Translation.fs` (翻訳API通信)
 *   `fetchTranslation` 関数を提供。
