@@ -51,3 +51,10 @@
   - [x] 7-6. `DomUtils.fs` の更新（選択テキスト取得と座標計算） <!-- id: task-7-6 -->
   - [x] 7-7. `ContentScript.fs` の更新（マウスアップイベント等による監視結合） <!-- id: task-7-7 -->
   - [x] 7-8. 動作検証および最終ドキュメント同期 <!-- id: task-7-8 -->
+- [ ] **Phase 8: テキスト選択翻訳の安定性改善**
+  - [ ] 8-1. `doc/tasks/tasks.md` のタスク追加と合意（現在地） <!-- id: task-8-1 -->
+  - [ ] 8-2. `doc/spec.md` および `doc/design_detail.md` の更新と合意 (MouseDownクリア・ディレイ評価・配置最適化設計) <!-- id: task-8-2 -->
+  - [ ] 8-3. `Logic.fs` & `LogicTests.fs` の更新 (ShowTooltip コマンドに isSelection フラグを追加) <!-- id: task-8-3 -->
+  - [ ] 8-4. `DomUtils.fs` の更新 (選択範囲中央下寄せ＆見切れ補正の最適化) <!-- id: task-8-4 -->
+  - [ ] 8-5. `ContentScript.fs` の更新 (mouseup 10ms 遅延および mousedown 時の即時クリア) <!-- id: task-8-5 -->
+  - [ ] 8-6. ビルド・テスト合格確認と動作検証 <!-- id: task-8-6 -->
