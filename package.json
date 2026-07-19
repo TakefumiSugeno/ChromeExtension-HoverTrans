@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "fable-build": "dotnet fable fsharp-chrome-ext.fsproj -o src/js",
-    "build": "npm run fable-build && vite build",
+    "build": "npm run fable-build && node build.js",
     "watch": "powershell -Command \"Start-Process dotnet -ArgumentList 'fable fsharp-chrome-ext.fsproj -o src/js -w' -NoNewWindow; vite build -w\""
   },
   "devDependencies": {

@@ -3,6 +3,9 @@
   "name": "ホバー翻訳 (HoverTrans)",
   "version": "1.0.0",
   "description": "テキストにホバーすると日本語訳を表示するChrome拡張機能",
+  "icons": {
+    "128": "icon.jpg"
+  },
   "permissions": [
     "storage"
   ],
