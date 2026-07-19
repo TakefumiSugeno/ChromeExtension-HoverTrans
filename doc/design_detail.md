@@ -95,6 +95,7 @@ type Cmd =
     | StartTranslation of target: TextTarget
     | CancelTranslation of abortController: obj
     | ShowTooltip of target: TextTarget * text: string * isSelection: bool
+    | ShowErrorTooltip of target: TextTarget * message: string * isSelection: bool
     | HideTooltip
 
 // update 関数の定義
@@ -113,17 +114,18 @@ val update : AppState -> Event -> ExtensionConfig -> AppState * Cmd list
 | **Hovering(target, tId)** | `HoverTimeout(t)` | `Translating(t, dummyController)` | `StartTranslation(t)` | タイマー満了、翻訳開始 |
 | **Translating(target, ac)** | `MouseLeave` | `Idle` | `CancelTranslation(ac)` | 翻訳中のキャンセル |
 | **Translating(target, ac)** | `TranslationSuccess(t, text)` | `Displaying(t, text)` | `ShowTooltip(t, text, false)` | 翻訳成功、ツールチップ表示 |
-| **Translating(target, ac)** | `TranslationFailure(err)` | `Error(err)` | `HideTooltip` | 翻訳失敗。サイレントに隠す |
+| **Translating(target, ac)** | `TranslationFailure(err)` | `Error(err)` | `SameLanguage`なら`HideTooltip`<br>他は`ShowErrorTooltip(target, msg, false)` | 翻訳エラー発生 |
 | **Displaying(target, text)**| `MouseLeave` | `Idle` | `HideTooltip` | 表示中のマウスアウト |
 | **Displaying(target, text)**| `MouseOverText(newTarget)` | `Hovering(newTarget, dummyTimerId)`| `HideTooltip` + `StartTimer(newTarget)` | 表示中から新しいテキストへホバー |
 | **SelectedTranslating(target, ac)**| `TranslationSuccess(t, text)`| `SelectedDisplaying(t, text)`| `ShowTooltip(t, text, true)` | 選択翻訳成功、表示へ |
-| **SelectedTranslating(target, ac)**| `TranslationFailure(err)` | `Error(err)` | `HideTooltip` | 選択翻訳失敗 |
+| **SelectedTranslating(target, ac)**| `TranslationFailure(err)` | `Error(err)` | `SameLanguage`なら`HideTooltip`<br>他は`ShowErrorTooltip(target, msg, true)` | 選択翻訳エラー発生 |
 | **SelectedTranslating(target, ac)**| `SelectionCleared` | `Idle` | `CancelTranslation(ac)` + `HideTooltip` | 選択解除時のキャンセル |
 | **SelectedTranslating(target, ac)**| ホバー系イベント (MouseOver等) | `SelectedTranslating(target, ac)`| `None` | 選択翻訳中はホバー処理を無視 |
 | **SelectedDisplaying(target, text)**| `SelectionCleared` | `Idle` | `HideTooltip` | 選択解除による非表示 |
 | **SelectedDisplaying(target, text)**| ホバー系イベント (MouseOver等) | `SelectedDisplaying(target, text)`| `None` | 選択表示中はホバー処理を無視 |
-| **Error(err)** | `MouseOverText(newTarget)`| `Hovering(newTarget, dummyTimerId)`| `StartTimer(newTarget)` | エラー状態からの復帰 |
-| **Error(err)** | `MouseLeave` | `Idle` | `None` | |
+| **Error(err)** | `MouseOverText(newTarget)`| `Hovering(newTarget, dummyTimerId)`| `HideTooltip` + `StartTimer(newTarget)` | エラー表示を消去してホバー開始 |
+| **Error(err)** | `MouseLeave` | `Idle` | `HideTooltip` | エラー表示を消去 |
+| **Error(err)** | `SelectionCleared` | `Idle` | `HideTooltip` | エラー表示をクリック等で消去 |
 
 ---
 
