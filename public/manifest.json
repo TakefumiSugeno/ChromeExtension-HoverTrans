@@ -4,7 +4,9 @@
   "version": "1.0.0",
   "description": "テキストにホバーすると日本語訳を表示するChrome拡張機能",
   "icons": {
-    "128": "icon.jpg"
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
   },
   "permissions": [
     "storage"
