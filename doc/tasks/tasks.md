@@ -58,3 +58,11 @@
   - [x] 8-4. `DomUtils.fs` の更新 (選択範囲中央下寄せ＆見切れ補正の最適化) <!-- id: task-8-4 -->
   - [x] 8-5. `ContentScript.fs` の更新 (mouseup 10ms 遅延および mousedown 時の即時クリア) <!-- id: task-8-5 -->
   - [x] 8-6. ビルド・テスト合格確認と動作検証 <!-- id: task-8-6 -->
+- [ ] **Phase 9: エラー時ツールチップ表示色変更機能の追加**
+  - [ ] 9-1. `doc/tasks/tasks.md` のタスク追加と合意（現在地） <!-- id: task-9-1 -->
+  - [ ] 9-2. `doc/spec.md` および `doc/design_detail.md` の更新と合意 (エラー表示コマンド、表示色・スタイル設計) <!-- id: task-9-2 -->
+  - [ ] 9-3. `Logic.fs` (ShowErrorTooltip の追加と Error 状態の遷移更新) & `LogicTests.fs` のテスト追加・更新 <!-- id: task-9-3 -->
+  - [ ] 9-4. `public/styles.css` の更新 (エラー表示用 CSS クラスの追加) <!-- id: task-9-4 -->
+  - [ ] 9-5. `DomUtils.fs` の更新 (エラー状態の描画ハンドリング追加) <!-- id: task-9-5 -->
+  - [ ] 9-6. `ContentScript.fs` の更新 (ShowErrorTooltip の実行結合) <!-- id: task-9-6 -->
+  - [ ] 9-7. ビルド・テスト合格確認と動作検証 <!-- id: task-9-7 -->
