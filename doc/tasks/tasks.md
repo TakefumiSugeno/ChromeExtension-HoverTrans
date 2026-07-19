@@ -15,13 +15,13 @@
 ## タスク一覧
 
 - [ ] **Phase 1: 環境構築と設計合意**
-  - [ ] 1-1. `doc/tasks/tasks.md` の作成と合意（現在地） <!-- id: task-1-1 -->
-  - [ ] 1-2. `doc/design_detail.md`（詳細設計書）の作成と合意 <!-- id: task-1-2 -->
-  - [ ] 1-3. プロジェクト初期セットアップ (Fable + Vite + F# .fsproj の構成) <!-- id: task-1-3 -->
-  - [ ] 1-4. テストプロジェクト (xUnit + FsUnit) のセットアップと疎通確認 <!-- id: task-1-4 -->
+  - [x] 1-1. `doc/tasks/tasks.md` の作成と合意 <!-- id: task-1-1 -->
+  - [x] 1-2. `doc/design_detail.md`（詳細設計書）の作成と合意 <!-- id: task-1-2 -->
+  - [x] 1-3. プロジェクト初期セットアップ (Fable + Vite + F# .fsproj の構成) <!-- id: task-1-3 -->
+  - [x] 1-4. テストプロジェクト (xUnit + FsUnit) のセットアップと疎通確認 <!-- id: task-1-4 -->
 - [ ] **Phase 2: コアロジックのTDD実装**
-  - [ ] 2-1. `Domain.fs` (ドメインモデル定義) の作成 <!-- id: task-2-1 -->
-  - [ ] 2-2. `Logic.fs` の状態遷移 `update` 関数のテストコード作成 (Test First) <!-- id: task-2-2 -->
+  - [x] 2-1. `Domain.fs` (ドメインモデル定義) の作成 <!-- id: task-2-1 -->
+  - [ ] 2-2. `Logic.fs` の状態遷移 `update` 関数のテストコード作成 (Test First) （現在地） <!-- id: task-2-2 -->
   - [ ] 2-3. `Logic.fs` の `update` 関数の実装 <!-- id: task-2-3 -->
 - [ ] **Phase 3: 副作用・UI・外部通信の実装**
   - [ ] 3-1. `DomUtils.fs` (テキスト抽出、座標計算、ツールチップ描画) の実装 <!-- id: task-3-1 -->

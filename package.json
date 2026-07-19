@@ -1,0 +1,13 @@
+{
+  "name": "hover-trans-chrome-ext",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "fable-build": "dotnet fable fsharp-chrome-ext.fsproj -o src/js",
+    "build": "npm run fable-build && vite build",
+    "watch": "powershell -Command \"Start-Process dotnet -ArgumentList 'fable fsharp-chrome-ext.fsproj -o src/js -w' -NoNewWindow; vite build -w\""
+  },
+  "devDependencies": {
+    "vite": "^5.2.0"
+  }
+}
