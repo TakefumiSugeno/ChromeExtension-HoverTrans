@@ -74,7 +74,7 @@ type Event =
 ## 3. 状態遷移ロジック (`Logic.fs`)
 
 ### 3.1. `update` 関数の仕様
-純粋関数として設計し、現在の `AppState` と発生した `Event`、現在の `ExtensionConfig` から、**「次に遷移すべき状態」**および**「実行すべき副作用コマンド（Cmd）」**のペアを返します。これにより、副作用を実行する環境（ContentScriptなど）からロジックを完全に分離します。
+純粋関数として設計し、現在の `AppState` と発生した `Event`、現在の `ExtensionConfig` から、**「次に遷移すべき状態」**および**「実行すべき副作用コマンドのリスト（Cmd list）」**のペアを返します。これにより、副作用を実行する環境（ContentScriptなど）からロジックを完全に分離します。
 
 Fable 環境で利用しやすいよう、Elmアーキテクチャ（TEA）風のパターンを採用します。
 
@@ -94,7 +94,7 @@ type Cmd =
     | HideTooltip
 
 // update 関数の定義
-val update : AppState -> Event -> ExtensionConfig -> AppState * Cmd
+val update : AppState -> Event -> ExtensionConfig -> AppState * Cmd list
 ```
 
 ### 3.2. 状態遷移マトリクス

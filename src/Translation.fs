@@ -1,8 +1,42 @@
 module Translation
 
 open Domain
+open Fable.Core
+open Fable.Core.JsInterop
+open Browser.Dom
 
 let fetchTranslation (text: string) (abortController: obj) : Async<Result<string, TranslationError>> =
     async {
-        return Result.Error (NetworkError "Not implemented")
+        try
+            let encodedText = window.encodeURIComponent(text)
+            let url = sprintf "https://api.mymemory.translated.net/get?q=%s&langpair=en|ja" encodedText
+            
+            let signal = 
+                if isNull abortController then null
+                else abortController?signal
+
+            let init = createObj [ "signal" ==> signal ]
+
+            let fetchPromise : JS.Promise<obj> = window?fetch(url, init)
+            let! response = Async.AwaitPromise fetchPromise
+            
+            let ok: bool = unbox response?ok
+            if not ok then
+                let status: float = unbox response?status
+                return Result.Error (NetworkError (sprintf "HTTP error: %f" status))
+            else
+                let jsonPromise : JS.Promise<obj> = response?json()
+                let! data = Async.AwaitPromise jsonPromise
+                
+                let translatedText: string = unbox data?responseData?translatedText
+                
+                if System.String.IsNullOrEmpty(translatedText) then
+                    return Result.Error (NetworkError "Empty response from API")
+                elif translatedText.Trim().ToLower() = text.Trim().ToLower() then
+                    return Result.Error SameLanguage
+                else
+                    return Result.Ok translatedText
+        with
+        | ex ->
+            return Result.Error (NetworkError ex.Message)
     }
