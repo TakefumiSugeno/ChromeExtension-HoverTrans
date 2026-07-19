@@ -37,3 +37,8 @@
   - [x] 5-2. アイコン画像のPNG変換と複数解像度設定 <!-- id: task-5-2 -->
   - [x] 5-3. `doc/design_detail.md` への「ソースコードとテストコードの対比表」の追記 <!-- id: task-5-3 -->
   - [x] 5-4. 動作確認と最終ドキュメント同期 <!-- id: task-5-4 -->
+- [ ] **Phase 6: テストコードとソースコードの1:1構造化**
+  - [ ] 6-1. `doc/tasks/tasks.md` のタスク追加と合意（現在地） <!-- id: task-6-1 -->
+  - [ ] 6-2. テストプロジェクト内のファイルをソースファイルと1:1に対応する形へリファクタリング (DomainTests.fs, DomUtilsTests.fs, TranslationTests.fs, ContentScriptTests.fs, OptionsTests.fs の新規追加とテストの配置) <!-- id: task-6-2 -->
+  - [ ] 6-3. `HoverTrans.Tests.fsproj` の更新とビルド・全テスト合格の確認 <!-- id: task-6-3 -->
+  - [ ] 6-4. `doc/design_detail.md` の対比表の同期と最終コミット <!-- id: task-6-4 -->
