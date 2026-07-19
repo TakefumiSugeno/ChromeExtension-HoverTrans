@@ -88,6 +88,8 @@ let init () =
             )
         )
 
+#if FABLE_COMPILER
 window.addEventListener("DOMContentLoaded", fun _ ->
     init()
 )
+#endif

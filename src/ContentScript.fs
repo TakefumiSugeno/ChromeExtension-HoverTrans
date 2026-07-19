@@ -129,4 +129,6 @@ let main () =
     window.addEventListener("mousemove", handleMouseMove)
     window.addEventListener("mouseout", handleMouseOut)
 
+#if FABLE_COMPILER
 main()
+#endif

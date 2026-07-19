@@ -181,11 +181,11 @@ val update : AppState -> Event -> ExtensionConfig -> AppState * Cmd list
 
 本プロジェクトにおける主要なソースファイル（プロダクションコード）と、それを検証するテストコード・手法の対比表です。
 
-| ソースファイル | テストファイル / 検証対象 | 検証方法・アプローチ | 主要なテスト・検証項目 |
+| ソースファイル | テストファイル | 検証方法・アプローチ | 主要なテスト・検証項目 |
 | :--- | :--- | :--- | :--- |
-| **`src/Domain.fs`**<br>(ドメイン型定義) | [test/LogicTests.fs](file:///D:/programming/repos/ChromeExtension/HoverTrans/test/LogicTests.fs) | 間接的コンパイル・結合検証 | 状態モデル (`AppState`)、イベント (`Event`)、設定モデル (`ExtensionConfig`) が型安全に機能していることの検証。 |
-| **`src/Logic.fs`**<br>(純粋状態遷移ロジック) | [test/LogicTests.fs](file:///D:/programming/repos/ChromeExtension/HoverTrans/test/LogicTests.fs) | xUnit ユニットテスト (TDD)<br>※カバレッジ目標 90% 以上 | `update` 関数の各状態 (`Idle`, `Hovering`, `Translating`, `Displaying`, `Error`) における全イベント応答と発行コマンド (`Cmd list`) の正確性。 |
-| **`src/DomUtils.fs`**<br>(DOM操作・UI描画) | `dist/content.js` のブラウザ検証 | Chrome上での手動結合検証 | `caretRangeFromPoint` によるホバー位置からの文 (Sentence) 切り出し精度、ツールチップ配置とはみ出し座標補正ロジックの動作確認。 |
-| **`src/Translation.fs`**<br>(翻訳通信ロジック) | `dist/content.js` のブラウザ検証 | MyMemory API を用いた実通信・キャンセル動作検証 | 外部API呼び出しの成否、同一言語 (日本語) 判定 (`SameLanguage` エラー)、`AbortController` による通信キャンセルが正常に動くことの確認。 |
-| **`src/Options.fs`**<br>(設定画面ロジック) | `dist/options.html` のブラウザ検証 | Chromeの設定ページ上での手動検証 | `chrome.storage.sync` を用いた設定値（ホバー待機ミリ秒・抽出単位）の読み込み・保存処理、および保存ボタンのマイクロインタラクション。 |
-| **`src/ContentScript.fs`**<br>(結合・エントリーポイント) | `dist/content.js` のブラウザ検証 | Chrome上でのタブ内ライフサイクル検証 | 各DOMイベント監視と `dispatch` メインループの結合、実行コマンド (`executeCmd`) に伴う副作用の処理、`chrome.storage` 設定変更の動的リアルタイム同期。 |
+| **`src/Domain.fs`**<br>(ドメイン型定義) | [DomainTests.fs](file:///D:/programming/repos/ChromeExtension/HoverTrans/test/DomainTests.fs) | 型安全・疎通検証 | `TargetUnit` などの判別共用体や設定値型定義のコンパイル適合性の確認。 |
+| **`src/Logic.fs`**<br>(純粋状態遷移ロジック) | [LogicTests.fs](file:///D:/programming/repos/ChromeExtension/HoverTrans/test/LogicTests.fs) | ユニットテスト (TDD)<br>※目標 90% 以上 | `update` 関数の各状態 (`Idle`, `Hovering`, `Translating`, `Displaying`, `Error`) における全イベント応答と発行コマンド (`Cmd list`) の正確性（全13テスト）。 |
+| **`src/DomUtils.fs`**<br>(DOM操作・UI描画) | [DomUtilsTests.fs](file:///D:/programming/repos/ChromeExtension/HoverTrans/test/DomUtilsTests.fs) | 疎通検証 / ブラウザ検証 | `DomUtils` モジュールのコンパイル適合性と、ブラウザ実行時におけるテキスト抽出およびツールチップ描画の動作保証。 |
+| **`src/Translation.fs`**<br>(翻訳通信ロジック) | [TranslationTests.fs](file:///D:/programming/repos/ChromeExtension/HoverTrans/test/TranslationTests.fs) | 疎通検証 / API実通信検証 | `fetchTranslation` 非同期通信シグネチャの検証、および MyMemory API による実翻訳・キャンセルの正常性。 |
+| **`src/Options.fs`**<br>(設定画面ロジック) | [OptionsTests.fs](file:///D:/programming/repos/ChromeExtension/HoverTrans/test/OptionsTests.fs) | ユニット・UI検証 | 設定のデフォルト値 (`defaultValue`) の保証、および `chrome.storage.sync` を用いた保存UIイベントの疎通。 |
+| **`src/ContentScript.fs`**<br>(結合・エントリーポイント) | [ContentScriptTests.fs](file:///D:/programming/repos/ChromeExtension/HoverTrans/test/ContentScriptTests.fs) | 疎通検証 / 実機確認 | イベントディスパッチと副作用処理（`main` ループ）の Fable / JS 環境下における結合適合性。 |

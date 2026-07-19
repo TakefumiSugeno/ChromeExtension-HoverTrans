@@ -6,7 +6,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="DomainTests.fs" />
     <Compile Include="LogicTests.fs" />
+    <Compile Include="DomUtilsTests.fs" />
+    <Compile Include="TranslationTests.fs" />
+    <Compile Include="ContentScriptTests.fs" />
+    <Compile Include="OptionsTests.fs" />
   </ItemGroup>
 
   <ItemGroup>
