@@ -72,7 +72,7 @@
   - [x] 10-3. `Translation.fs` の更新 (responseStatus & 警告テキストの判定処理実装) <!-- id: task-10-3 -->
   - [x] 10-4. `TranslationTests.fs` の更新 (警告レスポンス検出のテスト追加) <!-- id: task-10-4 -->
   - [x] 10-5. ビルド・テスト合格確認と動作検証 <!-- id: task-10-5 -->
-- [ ] **Phase 11: Chromeストア向け README.md の作成**
+- [x] **Phase 11: Chromeストア向け README.md の作成**
   - [x] 11-1. `doc/tasks/tasks.md` のタスク追加と合意（現在地） <!-- id: task-11-1 -->
-  - [ ] 11-2. `README.md` の作成 (機能一覧、使い方、Chromeストア掲載用テキスト案、技術アーキテクチャの解説) <!-- id: task-11-2 -->
-  - [ ] 11-3. ドキュメントの事後同期とコミット <!-- id: task-11-3 -->
+  - [x] 11-2. `README.md` の作成 (機能一覧、使い方、Chromeストア掲載用テキスト案、技術アーキテクチャの解説) <!-- id: task-11-2 -->
+  - [x] 11-3. ドキュメントの事後同期とコミット <!-- id: task-11-3 -->
