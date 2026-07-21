@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "ホバー翻訳 (HoverTrans)",
+  "version": "1.0.0",
+  "description": "テキストにホバーすると日本語訳を表示するChrome拡張機能",
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["hover-trans-tooltip.css"]
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

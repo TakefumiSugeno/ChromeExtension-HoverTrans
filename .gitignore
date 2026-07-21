@@ -1,0 +1,19 @@
+# .NET Build outputs
+bin/
+obj/
+
+# Node.js
+node_modules/
+package-lock.json
+
+# Vite Build output
+dist/
+
+# Fable JavaScript output
+src/js/
+
+# Test results
+test-results/
+test/bin/
+test/obj/
+TestResults/
