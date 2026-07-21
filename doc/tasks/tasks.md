@@ -91,10 +91,10 @@
 
 - [ ] **Phase 14: ウェブサイト表示崩れの修正 (CSS分割とmanifest.jsonの修正)**
   - [x] 14-1. `doc/tasks/tasks.md` のタスク追加と合意（現在地） <!-- id: task-14-1 -->
-  - [ ] 14-2. `doc/spec.md` および `doc/design_detail.md` の更新と合意（CSS分割および読み込み設定の修正） <!-- id: task-14-2 -->
-  - [ ] 14-3. `styles.css` を `tooltip.css` と `options.css` に分割し、汎用的なスタイルが一般のWebサイトに影響しないようにする <!-- id: task-14-3 -->
-  - [ ] 14-4. `manifest.json` の `css` 指定を `tooltip.css` に更新する <!-- id: task-14-4 -->
-  - [ ] 14-5. `options.html` のリンクを `options.css` に更新する <!-- id: task-14-5 -->
+  - [x] 14-2. `doc/spec.md` および `doc/design_detail.md` の更新と合意（CSS分割および読み込み設定の修正） <!-- id: task-14-2 -->
+  - [ ] 14-3. `styles.css` を `hover-trans-tooltip.css` と `hover-trans-options.css` に分割し、汎用的なスタイルが一般のWebサイトに影響しないようにする <!-- id: task-14-3 -->
+  - [ ] 14-4. `manifest.json` の `css` 指定を `hover-trans-tooltip.css` に更新する <!-- id: task-14-4 -->
+  - [ ] 14-5. `options.html` のリンクを `hover-trans-options.css` に更新する <!-- id: task-14-5 -->
   - [ ] 14-6. ビルドおよび全テストの合格確認、およびChrome上での表示崩れの解消確認 <!-- id: task-14-6 -->
   - [ ] 14-7. ドキュメントの事後同期とコミット <!-- id: task-14-7 -->
 

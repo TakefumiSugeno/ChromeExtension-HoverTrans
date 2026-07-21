@@ -148,6 +148,14 @@ val update : AppState -> Event -> ExtensionConfig -> AppState * Cmd list
 *   `AbortController` をサポートし、リクエストの途中で `abort()` が呼ばれた場合は非同期処理を安全に中断する。
 *   **エラーレスポンス検知の強化**: HTTPレスポンスが 200 (OK) であっても、返却されるJSON内の `responseStatus` が 200 以外である場合、あるいは `translatedText` に `"QUERY LIMIT EXCEEDED"`, `"MYMEMORY WARNING"` 等のエラーを示す文字列が含まれる場合、通信エラー (`NetworkError`) として扱う。
 
+### 4.3. CSS設計の分離
+*   **一般サイトの表示崩れ防止**:
+    *   コンテンツスクリプトが読み込むCSSには、一般のウェブサイトのレイアウトを崩す恐れのある汎用セレクタ（`body`, `h1`, `label`, `input`, `select`, `button` 等）を含めない。
+    *   ファイル名を他のリソースと競合しにくい `hover-trans-tooltip.css` とし、ツールチップの描画に関するクラス (`.hover-trans-tooltip`, `.hover-trans-tooltip.error`) のみを定義する。
+*   **オプション画面専用スタイル**:
+    *   オプション画面専用のレイアウトおよびコントロール（`body`, `.settings-container`, `h1`, `button` 等）のスタイルは `public/hover-trans-options.css` に定義する。
+    *   `options.html` は `public/hover-trans-options.css` を読み込む。
+
 ---
 
 ## 5. テスト設計
