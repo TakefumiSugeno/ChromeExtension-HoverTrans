@@ -15,7 +15,7 @@
     {
       "matches": ["<all_urls>"],
       "js": ["content.js"],
-      "css": ["styles.css"]
+      "css": ["hover-trans-tooltip.css"]
     }
   ],
   "options_ui": {
