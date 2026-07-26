@@ -16,6 +16,11 @@ Webサイト上のテキスト（センテンスまたは段落単位）にマ�
 ```fsharp
 module Domain
 
+// 優先する翻訳API
+type TranslationApi =
+    | BuiltInAi
+    | MyMemory
+
 // 翻訳対象の抽出粒度
 type TargetUnit =
     | Sentence
@@ -25,6 +30,8 @@ type TargetUnit =
 type ExtensionConfig = {
     HoverDelayMs: int
     Unit: TargetUnit
+    PreferredApi: TranslationApi
+    MyMemoryEmail: string
 }
 
 // 画面上のテキスト位置および内容情報
@@ -90,7 +97,7 @@ val update : AppState -> Event -> ExtensionConfig -> AppState
 val extractTextTarget : Browser.Types.MouseEvent -> TargetUnit -> TextTarget option
 
 // 副作用: 翻訳APIの呼び出し（Promise/Async）
-val fetchTranslation : string -> obj -> Async<Result<string, TranslationError>>
+val fetchTranslation : string -> ExtensionConfig -> obj -> Async<Result<string, TranslationError>>
 
 // 副作用: DOMへの描画・破棄
 val renderTooltip : TextTarget -> string -> unit
@@ -102,6 +109,14 @@ val removeTooltip : unit -> unit
 *   **ツールチップの座標補正**: ツールチップの右端または下端が `window.innerWidth` / `innerHeight` を超える場合、カーソルの「左上」側に表示位置を反転させるロジックを `renderTooltip` に内包する。
 *   **言語判定の挙動**: APIリクエストの戻り値が原文と同一（＝すでに日本語である、もしくは翻訳対象外）の場合、状態を `Error(SameLanguage)` とし、ツールチップは表示しない（サイレントに終了する）。
 *   **APIエラー表示の挙動**: API呼び出し制限（`QUERY LIMIT ~`等）や通信エラーが発生した場合、ツールチップの背景色および境界線を警告用の赤色系に変更し、エラーテキストを表示してユーザーに通知する。なお、APIがHTTP 200を返しつつJSONの `responseStatus` フィールドにエラーコードを入れる場合、および `translatedText` に制限超過メッセージ（例: `"QUERY LIMIT EXCEEDED"`, `"MYMEMORY WARNING"`) を入れる場合もエラーとして検出し、赤色警告表示を行う。このエラー表示はマウスアウトまたはクリックによって即座に消去される。
+*   **翻訳APIの動作とフォールバック**:
+    *   設定された `PreferredApi` が `BuiltInAi` である場合、Chrome の実験的機能である Chrome Built-in AI Translation API (`window.ai.translator` または `window.translation`) を用いてローカルで翻訳処理を行う。
+    *   実行環境が Built-in AI に未対応である場合、またはモデルのロードに失敗した場合は、自動的に `MyMemory` API 呼び出しへフォールバックする。
+*   **HTTPエラー表記の整数化**:
+    *   APIから通信エラー（HTTP 429など）が返された場合、ツールチップへのエラー表示は小数点付き（例: `HTTP error: 429.0000`）ではなく、整数表記（例: `HTTP error: 429`）で表示する。
+*   **MyMemory APIの無料枠拡大**:
+    *   設定された `MyMemoryEmail` が空でない場合、MyMemory APIリクエストのURL末尾に `&de=メールアドレス` を付与してリクエストを送信する（これにより1日の無料枠が1,000文字から10,000文字へ拡張される）。
+
 
 ## 8. フォルダ構成
 ```text
