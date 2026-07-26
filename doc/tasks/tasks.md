@@ -97,15 +97,15 @@
   - [x] 14-5. `options.html` のリンクを `hover-trans-options.css` に更新する <!-- id: task-14-5 -->
   - [x] 14-6. ビルドおよび全テストの合格確認、およびChrome上での表示崩れの解消確認 <!-- id: task-14-6 -->
   - [x] 14-7. ドキュメントの事後同期とコミット <!-- id: task-14-7 -->
-- [ ] **Phase 15: Chrome Built-in AI 翻訳 API の導入と MyMemory フォールバックの実装**
-  - [ ] 15-1. `doc/tasks/tasks.md` のタスク追加と合意（現在地） <!-- id: task-15-1 -->
-  - [ ] 15-2. `doc/spec.md` および `doc/design_detail.md` の更新と合意（Chrome Built-in AI の仕様定義とフォールバック設計） <!-- id: task-15-2 -->
-  - [ ] 15-3. `Domain.fs` の更新（`ExtensionConfig` への `PreferredApi` および `MyMemoryEmail` 追加） <!-- id: task-15-3 -->
-  - [ ] 15-4. `Options.fs` & `options.html` の更新（優先API選択UIとメールアドレス入力UIの追加）と `OptionsTests.fs` の更新 <!-- id: task-15-4 -->
-  - [ ] 15-5. `Translation.fs` の更新（Chrome Built-in AI 翻訳 API の呼び出し、MyMemory へのフォールバック、HTTPエラー表示の `%d` 整数化）と `TranslationTests.fs` の更新 <!-- id: task-15-5 -->
-  - [ ] 15-6. `ContentScript.fs` の更新（設定値の伝搬と翻訳呼び出し結合） <!-- id: task-15-6 -->
-  - [ ] 15-7. ビルドおよび全テストの合格確認、動作確認 <!-- id: task-15-7 -->
-  - [ ] 15-8. ドキュメントの事後同期とコミット <!-- id: task-15-8 -->
+- [x] **Phase 15: Chrome Built-in AI 翻訳 API の導入と MyMemory フォールバックの実装**
+  - [x] 15-1. `doc/tasks/tasks.md` のタスク追加と合意（現在地） <!-- id: task-15-1 -->
+  - [x] 15-2. `doc/spec.md` および `doc/design_detail.md` の更新と合意（Chrome Built-in AI の仕様定義とフォールバック設計） <!-- id: task-15-2 -->
+  - [x] 15-3. `Domain.fs` の更新（`ExtensionConfig` への `PreferredApi` および `MyMemoryEmail` 追加） <!-- id: task-15-3 -->
+  - [x] 15-4. `Options.fs` & `options.html` の更新（優先API選択UIとメールアドレス入力UIの追加）と `OptionsTests.fs` の更新 <!-- id: task-15-4 -->
+  - [x] 15-5. `Translation.fs` の更新（Chrome Built-in AI 翻訳 API の呼び出し、MyMemory へのフォールバック、HTTPエラー表示の `%d` 整数化）と `TranslationTests.fs` の更新 <!-- id: task-15-5 -->
+  - [x] 15-6. `ContentScript.fs` の更新（設定値の伝搬と翻訳呼び出し結合） <!-- id: task-15-6 -->
+  - [x] 15-7. ビルドおよび全テストの合格確認、動作確認 <!-- id: task-15-7 -->
+  - [x] 15-8. ドキュメントの事後同期とコミット <!-- id: task-15-8 -->
 
 
 
