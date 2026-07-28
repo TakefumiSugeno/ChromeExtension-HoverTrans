@@ -5,11 +5,65 @@ open Fable.Core
 open Fable.Core.JsInterop
 open Browser.Dom
 
-let fetchTranslation (text: string) (abortController: obj) : Async<Result<string, TranslationError>> =
+let tryTranslateWithBuiltIn (text: string) (abortController: obj) : Async<string option> =
+    async {
+        try
+            let ai = window?ai
+            let translation = window?translation
+            
+            // Check for modern Chrome 131+ ai.translator API
+            if not (isNull ai) && not (isNull ai?translator) then
+                let canTranslatePromise : JS.Promise<string> = 
+                    ai?translator?canTranslate(createObj [ "sourceLanguage" ==> "en"; "targetLanguage" ==> "ja" ])
+                let! canTranslate = Async.AwaitPromise canTranslatePromise
+                if canTranslate.ToString() <> "no" then
+                    let signal = if isNull abortController then null else abortController?signal
+                    let options = createObj [ 
+                        "sourceLanguage" ==> "en"
+                        "targetLanguage" ==> "ja"
+                        "signal" ==> signal
+                    ]
+                    let createPromise : JS.Promise<obj> = ai?translator?create(options)
+                    let! translator = Async.AwaitPromise createPromise
+                    let translatePromise : JS.Promise<string> = translator?translate(text)
+                    let! translated = Async.AwaitPromise translatePromise
+                    return Some translated
+                else
+                    return None
+            // Check for alternative/older translation API
+            elif not (isNull translation) then
+                let canTranslatePromise : JS.Promise<string> = 
+                    translation?canTranslate(createObj [ "sourceLanguage" ==> "en"; "targetLanguage" ==> "ja" ])
+                let! canTranslate = Async.AwaitPromise canTranslatePromise
+                if canTranslate.ToString() <> "no" then
+                    let signal = if isNull abortController then null else abortController?signal
+                    let options = createObj [ 
+                        "sourceLanguage" ==> "en"
+                        "targetLanguage" ==> "ja"
+                        "signal" ==> signal
+                    ]
+                    let createPromise : JS.Promise<obj> = translation?create(options)
+                    let! translator = Async.AwaitPromise createPromise
+                    let translatePromise : JS.Promise<string> = translator?translate(text)
+                    let! translated = Async.AwaitPromise translatePromise
+                    return Some translated
+                else
+                    return None
+            else
+                return None
+        with
+        | _ -> return None
+    }
+
+let fetchMyMemory (text: string) (config: ExtensionConfig) (abortController: obj) : Async<Result<string, TranslationError>> =
     async {
         try
             let encodedText = window.encodeURIComponent(text)
-            let url = sprintf "https://api.mymemory.translated.net/get?q=%s&langpair=en|ja" encodedText
+            let emailParam = 
+                if not (System.String.IsNullOrEmpty(config.MyMemoryEmail)) then
+                    sprintf "&de=%s" (window.encodeURIComponent(config.MyMemoryEmail))
+                else ""
+            let url = sprintf "https://api.mymemory.translated.net/get?q=%s&langpair=en|ja%s" encodedText emailParam
             
             let signal = 
                 if isNull abortController then null
@@ -22,8 +76,8 @@ let fetchTranslation (text: string) (abortController: obj) : Async<Result<string
             
             let ok: bool = unbox response?ok
             if not ok then
-                let status: float = unbox response?status
-                return Result.Error (NetworkError (sprintf "HTTP error: %f" status))
+                let status: int = unbox response?status
+                return Result.Error (NetworkError (sprintf "HTTP error: %d" status))
             else
                 let jsonPromise : JS.Promise<obj> = response?json()
                 let! data = Async.AwaitPromise jsonPromise
@@ -45,7 +99,7 @@ let fetchTranslation (text: string) (abortController: obj) : Async<Result<string
                     let errMsg = 
                         if not (System.String.IsNullOrEmpty(responseDetails)) then responseDetails
                         elif not (System.String.IsNullOrEmpty(translatedText)) then translatedText
-                        else sprintf "API error status: %f" responseStatus.Value
+                        else sprintf "API error status: %d" (int responseStatus.Value)
                     return Result.Error (NetworkError errMsg)
                 elif not (isNull translatedText) && (translatedText.Contains("QUERY LIMIT EXCEEDED") || translatedText.Contains("MYMEMORY WARNING")) then
                     return Result.Error (NetworkError translatedText)
@@ -58,4 +112,21 @@ let fetchTranslation (text: string) (abortController: obj) : Async<Result<string
         with
         | ex ->
             return Result.Error (NetworkError ex.Message)
+    }
+
+let fetchTranslation (text: string) (config: ExtensionConfig) (abortController: obj) : Async<Result<string, TranslationError>> =
+    async {
+        match config.PreferredApi with
+        | TranslationApi.BuiltInAi ->
+            let! builtInResult = tryTranslateWithBuiltIn text abortController
+            match builtInResult with
+            | Some translated ->
+                if translated.Trim().ToLower() = text.Trim().ToLower() then
+                    return Result.Error SameLanguage
+                else
+                    return Result.Ok translated
+            | None ->
+                return! fetchMyMemory text config abortController
+        | TranslationApi.MyMemory ->
+            return! fetchMyMemory text config abortController
     }

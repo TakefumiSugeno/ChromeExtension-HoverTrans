@@ -1,5 +1,9 @@
 module Domain
 
+type TranslationApi =
+    | BuiltInAi
+    | MyMemory
+
 type TargetUnit =
     | Sentence
     | Paragraph
@@ -7,6 +11,8 @@ type TargetUnit =
 type ExtensionConfig = {
     HoverDelayMs: int
     Unit: TargetUnit
+    PreferredApi: TranslationApi
+    MyMemoryEmail: string
 }
 
 type TextTarget = {
