@@ -9,6 +9,8 @@ open Logic
 let dummyConfig = {
     HoverDelayMs = 500
     Unit = TargetUnit.Sentence
+    PreferredApi = TranslationApi.BuiltInAi
+    MyMemoryEmail = ""
 }
 
 let dummyTarget1 = {
