@@ -12,6 +12,8 @@ let mutable currentState = AppState.Idle
 let mutable currentConfig = {
     HoverDelayMs = 500
     Unit = TargetUnit.Sentence
+    PreferredApi = TranslationApi.BuiltInAi
+    MyMemoryEmail = ""
 }
 
 // AbortControllerを動的に生成する関数
@@ -44,7 +46,7 @@ and executeCmd (cmd: Logic.Cmd) : unit =
         currentState <- AppState.Translating (target, ac)
         
         async {
-            let! res = Translation.fetchTranslation target.OriginalText ac
+            let! res = Translation.fetchTranslation target.OriginalText currentConfig ac
             match currentState with
             | AppState.Translating (_, currentAc) ->
                 if currentAc = ac then
@@ -115,6 +117,8 @@ let private loadConfig () =
         let keys = createObj [
             "hoverDelayMs" ==> currentConfig.HoverDelayMs
             "targetUnit" ==> "Sentence"
+            "preferredApi" ==> "BuiltInAi"
+            "myMemoryEmail" ==> ""
         ]
         chrome?storage?sync?get(keys, fun (res: obj) ->
             let hoverDelayMs = unbox res?hoverDelayMs
@@ -122,7 +126,17 @@ let private loadConfig () =
             let unit = 
                 if unitStr = "Paragraph" then TargetUnit.Paragraph
                 else TargetUnit.Sentence
-            currentConfig <- { HoverDelayMs = hoverDelayMs; Unit = unit }
+            let preferredApiStr: string = unbox res?preferredApi
+            let preferredApi =
+                if preferredApiStr = "MyMemory" then TranslationApi.MyMemory
+                else TranslationApi.BuiltInAi
+            let myMemoryEmail: string = unbox res?myMemoryEmail
+            currentConfig <- { 
+                HoverDelayMs = hoverDelayMs 
+                Unit = unit 
+                PreferredApi = preferredApi
+                MyMemoryEmail = if isNull myMemoryEmail then "" else myMemoryEmail
+            }
         )
 
 let private listenConfigChanges () =
@@ -139,6 +153,15 @@ let private listenConfigChanges () =
                         if newValStr = "Paragraph" then TargetUnit.Paragraph
                         else TargetUnit.Sentence
                     currentConfig <- { currentConfig with Unit = newUnit }
+                if not (isNull changes?preferredApi) then
+                    let newValStr: string = unbox changes?preferredApi?newValue
+                    let newApi =
+                        if newValStr = "MyMemory" then TranslationApi.MyMemory
+                        else TranslationApi.BuiltInAi
+                    currentConfig <- { currentConfig with PreferredApi = newApi }
+                if not (isNull changes?myMemoryEmail) then
+                    let newVal: string = unbox changes?myMemoryEmail?newValue
+                    currentConfig <- { currentConfig with MyMemoryEmail = if isNull newVal then "" else newVal }
         )
 
 // アプリケーション起動処理

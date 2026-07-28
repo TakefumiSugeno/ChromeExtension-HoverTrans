@@ -27,6 +27,11 @@ graph TD
 ```fsharp
 module Domain
 
+// 優先する翻訳API
+type TranslationApi =
+    | BuiltInAi
+    | MyMemory
+
 // 翻訳対象の抽出粒度
 type TargetUnit =
     | Sentence
@@ -36,6 +41,8 @@ type TargetUnit =
 type ExtensionConfig = {
     HoverDelayMs: int
     Unit: TargetUnit
+    PreferredApi: TranslationApi
+    MyMemoryEmail: string
 }
 
 // 画面上のテキスト位置および内容情報
@@ -143,10 +150,20 @@ val update : AppState -> Event -> ExtensionConfig -> AppState * Cmd list
     *   **選択翻訳の場合 (`isSelection` が true)**: 選択範囲の水平方向の中央かつ下部（`ClientX - tooltipWidth/2`, `rect.bottom + 5`）に中央寄せ配置。ウィンドウ下端をオーバーする場合は、選択範囲の上部（`rect.top - tooltipHeight - 5`）に反転配置する。
 
 ### 4.2. `Translation.fs` (翻訳API通信)
-*   `fetchTranslation` 関数を提供。
-*   初期状態ではモックとして `https://api.exchangerate.host/` 等の無料REST APIもしくは単純な `fetch` / 遅延 Promise を用い、一定時間後に固定のダミー翻訳結果を返すようにする。
-*   `AbortController` をサポートし、リクエストの途中で `abort()` が呼ばれた場合は非同期処理を安全に中断する。
-*   **エラーレスポンス検知の強化**: HTTPレスポンスが 200 (OK) であっても、返却されるJSON内の `responseStatus` が 200 以外である場合、あるいは `translatedText` に `"QUERY LIMIT EXCEEDED"`, `"MYMEMORY WARNING"` 等のエラーを示す文字列が含まれる場合、通信エラー (`NetworkError`) として扱う。
+*   `fetchTranslation` 関数を提供。シグネチャ: `val fetchTranslation : string -> ExtensionConfig -> obj -> Async<Result<string, TranslationError>>`
+*   **翻訳エンジンの処理フロー**:
+    1.  `ExtensionConfig.PreferredApi` が `BuiltInAi` の場合、Chrome の実験的機能である Built-in AI Translation API を用いてローカルで翻訳処理を行う。
+        *   `window.ai.translator` (もしくは `window.translation`) が利用可能であり、且つ `canTranslate` メソッドで翻訳が可能と判断された場合に翻訳インスタンスを作成して `translate` メソッドを実行する。
+        *   Fable による Promise のバインドを介して非同期に結果を取得する。
+    2.  Built-in AI API がブラウザに存在しない、もしくは `canTranslate` で利用不可とされた場合、または実行時にエラーが発生した場合は、自動的に `MyMemory` API による `fetch` リクエストにフォールバックする。
+    3.  `ExtensionConfig.PreferredApi` が最初から `MyMemory` の場合は、直接 `MyMemory` API を呼び出す。
+*   **MyMemory API のリクエスト**:
+    *   `ExtensionConfig.MyMemoryEmail` にメールアドレスが設定されている場合、URLに `&de=メールアドレス` を付与し、APIの無料枠を10,000文字/日に拡張してリクエストを送信する。
+*   **AbortController のサポート**:
+    *   APIリクエストの途中で `abort()` が呼ばれた場合は、非同期処理を安全に中断する。
+*   **エラーレスポンス検知とフォーマット修正**:
+    *   HTTPステータスコードエラー（例: HTTP 429）が発生した際は、小数点付きの表示を避けるためステータスを整数型にキャストし、`HTTP error: 429` の形式でフォーマットする。
+    *   レスポンスが HTTP 200 であっても、返却されるJSON内の `responseStatus` が 200 以外である場合、あるいは `translatedText` に `"QUERY LIMIT EXCEEDED"`, `"MYMEMORY WARNING"` 等のエラーを示す文字列が含まれる場合、通信エラー (`NetworkError`) として扱う。
 
 ### 4.3. CSS設計の分離
 *   **一般サイトの表示崩れ防止**:

@@ -19,6 +19,18 @@
         <option value="Paragraph">パラグラフ単位 (段落)</option>
       </select>
     </div>
+    <div class="settings-group">
+      <label for="preferred-api">優先する翻訳API:</label>
+      <select id="preferred-api">
+        <option value="BuiltInAi">(推奨) Chrome 組み込み AI 翻訳</option>
+        <option value="MyMemory">MyMemory API (外部API)</option>
+      </select>
+    </div>
+    <div class="settings-group" id="mymemory-email-group" style="display: none;">
+      <label for="mymemory-email">MyMemory用メールアドレス (無料枠拡張用):</label>
+      <input type="email" id="mymemory-email" placeholder="example@email.com">
+      <small style="color: #888; display: block; margin-top: 4px;">※設定すると1日の無料翻訳制限が 1,000文字 から 10,000文字 に拡大されます。</small>
+    </div>
     <button id="save-button">設定を保存</button>
   </div>
   <script type="module" src="src/js/src/Options.js"></script>
